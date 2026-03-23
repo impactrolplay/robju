@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rob&JU | Finance Personnelle</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i data-lucide="wallet" class="logo-icon"></i>
+                <span class="logo-text">Rob&JU</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-view="dashboard">
+                    <i data-lucide="layout-dashboard"></i> <span>Tableau de bord</span>
+                </a>
+                <a href="#" class="nav-item" data-view="history">
+                    <i data-lucide="history"></i> <span>Historique</span>
+                </a>
+                <a href="#" class="nav-item" data-view="credits">
+                    <i data-lucide="credit-card"></i> <span>Crédits</span>
+                </a>
+                <a href="#" class="nav-item" data-view="simulation">
+                    <i data-lucide="trending-up"></i> <span>Simulation</span>
+                </a>
+                <a href="#" class="nav-item" data-view="recurring">
+                    <i data-lucide="repeat"></i> <span>Récurrent</span>
+                </a>
+                <a href="#" class="nav-item" data-view="settings">
+                    <i data-lucide="settings"></i> <span>Réglages</span>
+                </a>
+            </nav>
+            <div class="survival-toggle-container">
+                <div class="toggle-card">
+                    <div class="toggle-info">
+                        <span class="toggle-label">Mode Survie</span>
+                        <p class="toggle-desc">Priorité à l'essentiel</p>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="survivalToggle">
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="header">
+                <div class="header-search">
+                    <h1 id="viewTitle">Tableau de bord</h1>
+                </div>
+                <div class="header-actions">
+                    <button id="addTransactionBtn" class="btn btn-primary">
+                        <i data-lucide="plus"></i> Nouvelle transaction
+                    </button>
+                    <div class="date-filter">
+                        <input type="month" id="monthFilter" value="">
+                    </div>
+                </div>
+            </header>
+
+            <div id="viewContainer" class="view-container">
+                <!-- Dashboard Content (Default) -->
+                <div id="dashboardView" class="view">
+                    <div id="monthProgressContainer" class="month-progress-card">
+                        <div class="progress-info">
+                            <span id="currentDateStr">Aujourd'hui : 23 Mars</span>
+                            <span id="monthPercentStr">74% du mois écoulé</span>
+                        </div>
+                        <div class="progress-bar-container full-width">
+                            <div id="monthBar" class="progress-bar-fill"></div>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card income">
+                            <div class="stat-icon"><i data-lucide="arrow-up-right"></i></div>
+                            <div class="stat-data">
+                                <span class="stat-label">Revenus</span>
+                                <span class="stat-value" id="totalIncome">0.00 €</span>
+                            </div>
+                        </div>
+                        <div class="stat-card expense">
+                            <div class="stat-icon"><i data-lucide="arrow-down-left"></i></div>
+                            <div class="stat-data">
+                                <span class="stat-label">Dépenses</span>
+                                <span class="stat-value" id="totalExpense">0.00 €</span>
+                            </div>
+                        </div>
+                        <div class="stat-card balance">
+                            <div class="stat-icon"><i data-lucide="coins"></i></div>
+                            <div class="stat-data">
+                                <span class="stat-label">Reste à vivre</span>
+                                <span class="stat-value" id="totalBalance">0.00 €</span>
+                            </div>
+                        </div>
+                        <div class="stat-card daily">
+                            <div class="stat-icon"><i data-lucide="calendar"></i></div>
+                            <div class="stat-data">
+                                <span class="stat-label">Budget / jour</span>
+                                <span class="stat-value" id="dailyBudget">0.00 €</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-charts">
+                        <div class="chart-card main-chart">
+                            <h3>Évolution Mensuelle</h3>
+                            <canvas id="monthlyChart"></canvas>
+                        </div>
+                        <div class="chart-card pie-chart">
+                            <h3>Dépenses par Catégorie</h3>
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-bottom">
+                        <div class="assistant-card">
+                            <div class="assistant-header">
+                                <i data-lucide="bot"></i>
+                                <h3>Assistant Financier</h3>
+                            </div>
+                            <div id="assistantMessages" class="assistant-content">
+                                <!-- AI advice goes here -->
+                                <p>Analysez vos finances pour obtenir des conseils personnalisés.</p>
+                            </div>
+                        </div>
+                        <div class="goals-card">
+                            <h3>Objectifs Financiers</h3>
+                            <div id="goalsList" class="goals-list">
+                                <!-- Goals go here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation View (Hidden by default) -->
+                <div id="simulationView" class="view hidden">
+                    <div class="simulation-header">
+                        <h2>Simulation "Si je coupe cette dépense"</h2>
+                        <p>Désactivez des dépenses pour voir l'impact immédiat sur votre budget.</p>
+                    </div>
+                    <div id="simulationList" class="simulation-list">
+                        <!-- Simulation items -->
+                    </div>
+                    <div class="simulation-summary">
+                        <h3>Impact estimé</h3>
+                        <div class="impact-grid">
+                            <div class="impact-item">
+                                <span>Économie mensuelle:</span>
+                                <span id="simSavings" class="text-success">+0.00 €</span>
+                            </div>
+                            <div class="impact-item">
+                                <span>Reste à vivre projeté:</span>
+                                <span id="simProjectedBalance">0.00 €</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- History View (Hidden by default) -->
+                <div id="historyView" class="view hidden">
+                    <div class="table-container">
+                        <table class="transaction-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Description</th>
+                                    <th>Catégorie</th>
+                                    <th>Nature</th>
+                                    <th>Montant</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionTableBody">
+                                <!-- Transactions -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Credits View (Hidden by default) -->
+                <div id="creditsView" class="view hidden">
+                    <div class="credits-grid">
+                        <div class="credit-form-card">
+                            <h3>Ajouter un crédit</h3>
+                            <form id="creditForm" class="form">
+                                <div class="form-group">
+                                    <label>Nom du crédit</label>
+                                    <input type="text" id="creditName" required placeholder="Ex: Prêt Immo">
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Capital restant</label>
+                                        <input type="number" id="creditRemaining" step="0.01" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Mensualité</label>
+                                        <input type="number" id="creditMonthly" step="0.01" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Taux d'intérêt (%)</label>
+                                    <input type="number" id="creditRate" step="0.01" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Ajouter</button>
+                            </form>
+                        </div>
+                        <div class="credits-list-container">
+                            <div id="creditsList" class="credits-list">
+                                <!-- Credits cards -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recurring View -->
+                <div id="recurringView" class="view hidden">
+                    <div class="credits-grid">
+                        <div class="credit-form-card">
+                            <h3>Ajouter un récurrent</h3>
+                            <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">Ces montants seront ajoutés automatiquement à chaque mois.</p>
+                            <form id="recurringForm" class="form">
+                                <div class="form-group">
+                                    <label>Description</label>
+                                    <input type="text" id="recDesc" required placeholder="Ex: Salaire, Loyer...">
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Montant</label>
+                                        <input type="number" id="recAmount" step="0.01" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Type</label>
+                                        <select id="recType">
+                                            <option value="income">Revenu</option>
+                                            <option value="expense">Dépense</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Catégorie</label>
+                                    <select id="recCategory">
+                                        <!-- Populated via JS -->
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Nature</label>
+                                    <select id="recNature">
+                                        <option value="essential">Essentiel</option>
+                                        <option value="important">Important</option>
+                                        <option value="useless">Inutile</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Ajouter au budget mensuel</button>
+                            </form>
+                        </div>
+                        <div class="credits-list-container">
+                            <div id="recurringList" class="credits-list">
+                                <!-- Recurring items -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings View (Hidden by default) -->
+                <div id="settingsView" class="view hidden">
+                    <div class="settings-grid">
+                        <div class="settings-card">
+                            <h3>Données</h3>
+                            <div class="actions-buttons">
+                                <button id="exportJson" class="btn btn-outline">Exporter JSON</button>
+                                <button id="exportCsv" class="btn btn-outline">Exporter CSV</button>
+                                <label for="importJson" class="btn btn-outline cursor-pointer">Importer JSON</label>
+                                <input type="file" id="importJson" class="hidden">
+                                <button id="clearData" class="btn btn-danger">Effacer tout</button>
+                            </div>
+                        </div>
+                        <div class="settings-card">
+                            <h3>Catégories personnalisées</h3>
+                            <form id="categoryForm" class="form-inline">
+                                <input type="text" id="newCategoryName" placeholder="Nouvelle catégorie" required>
+                                <select id="newCategoryType">
+                                    <option value="expense">Dépense</option>
+                                    <option value="income">Revenu</option>
+                                </select>
+                                <button type="submit" class="btn btn-primary">+</button>
+                            </form>
+                            <div id="categoriesList" class="tag-list">
+                                <!-- Categories -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Transaction Modal -->
+    <div id="transactionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Nouvelle transaction</h3>
+                <span class="close">&times;</span>
+            </div>
+            <form id="transactionForm" class="form">
+                <input type="hidden" id="editId">
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" id="txDesc" required placeholder="Ex: Courses Carrefour">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Montant (€)</label>
+                        <input type="number" id="txAmount" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="txDate" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select id="txType">
+                            <option value="expense">Dépense</option>
+                            <option value="income">Revenu</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Catégorie</label>
+                        <select id="txCategory">
+                            <!-- Populated via JS -->
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group" id="natureGroup">
+                    <label>Nature (Classification intelligente)</label>
+                    <select id="txNature">
+                        <option value="essential">Essentiel (Loyer, Factures...)</option>
+                        <option value="important">Important (Santé, Pro...)</option>
+                        <option value="useless">Inutile / Plaisir (Shopping, Sorties...)</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary w-100">Enregistrer</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
